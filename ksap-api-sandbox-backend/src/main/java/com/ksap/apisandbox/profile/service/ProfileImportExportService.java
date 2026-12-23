@@ -8,10 +8,6 @@ import com.ksap.apisandbox.receive.domain.Receiver;
 import com.ksap.apisandbox.receive.repository.ReceiverRepository;
 import com.ksap.apisandbox.rule.domain.Rule;
 import com.ksap.apisandbox.rule.repository.RuleRepository;
-import com.ksap.apisandbox.scenario.domain.Scenario;
-import com.ksap.apisandbox.scenario.domain.ScenarioStep;
-import com.ksap.apisandbox.scenario.repository.ScenarioRepository;
-import com.ksap.apisandbox.scenario.repository.ScenarioStepRepository;
 import com.ksap.apisandbox.send.domain.Template;
 import com.ksap.apisandbox.send.domain.TemplateExtract;
 import com.ksap.apisandbox.send.repository.TemplateExtractRepository;
@@ -33,8 +29,6 @@ public class ProfileImportExportService {
     private final TemplateRepository templateRepository;
     private final TemplateExtractRepository extractRepository;
     private final RuleRepository ruleRepository;
-    private final ScenarioRepository scenarioRepository;
-    private final ScenarioStepRepository stepRepository;
 
     public ProfileImportExportService(
             ProfileRepository profileRepository,
@@ -42,17 +36,13 @@ public class ProfileImportExportService {
             ReceiverRepository receiverRepository,
             TemplateRepository templateRepository,
             TemplateExtractRepository extractRepository,
-            RuleRepository ruleRepository,
-            ScenarioRepository scenarioRepository,
-            ScenarioStepRepository stepRepository) {
+            RuleRepository ruleRepository) {
         this.profileRepository = profileRepository;
         this.variableRepository = variableRepository;
         this.receiverRepository = receiverRepository;
         this.templateRepository = templateRepository;
         this.extractRepository = extractRepository;
         this.ruleRepository = ruleRepository;
-        this.scenarioRepository = scenarioRepository;
-        this.stepRepository = stepRepository;
     }
 
     public Map<String, Object> exportProfile(UUID profileId) {
@@ -135,32 +125,13 @@ public class ProfileImportExportService {
             }
         }
 
-        List<Map<String, Object>> scenarioList = new ArrayList<>();
-        for (Scenario s : scenarioRepository.findByProfileIdOrderByCodeAsc(profileId)) {
-            Map<String, Object> sm = new LinkedHashMap<>();
-            sm.put("code", s.getCode());
-            sm.put("name", s.getName());
-            List<Map<String, Object>> steps = new ArrayList<>();
-            for (ScenarioStep st : stepRepository.findByScenarioIdOrderBySeqAsc(s.getId())) {
-                Map<String, Object> stm = new LinkedHashMap<>();
-                stm.put("seq", st.getSeq());
-                stm.put("stepType", st.getStepType());
-                stm.put("name", st.getName());
-                stm.put("configJson", st.getConfigJson());
-                stm.put("continueOnFailure", st.isContinueOnFailure());
-                steps.add(stm);
-            }
-            sm.put("steps", steps);
-            scenarioList.add(sm);
-        }
-
         Map<String, Object> export = new LinkedHashMap<>();
         export.put("profile", pMap);
         export.put("variables", vars);
         export.put("receivers", receiverList);
         export.put("templates", templateList);
         export.put("rules", ruleList);
-        export.put("scenarios", scenarioList);
+        export.put("scenarios", List.of());
         return export;
     }
 
@@ -272,27 +243,6 @@ public class ProfileImportExportService {
             rule.setDelaySeconds(rl.get("delaySeconds") == null ? 0 : Integer.parseInt(String.valueOf(rl.get("delaySeconds"))));
             rule.setTemplateId(tplId);
             ruleRepository.save(rule);
-        }
-
-        List<Map<String, Object>> scenarios = (List<Map<String, Object>>) payload.getOrDefault("scenarios", List.of());
-        for (Map<String, Object> sm : scenarios) {
-            Scenario s = new Scenario();
-            s.setProfileId(profile.getId());
-            s.setCode(String.valueOf(sm.get("code")));
-            s.setName(String.valueOf(sm.getOrDefault("name", s.getCode())));
-            s = scenarioRepository.save(s);
-
-            List<Map<String, Object>> steps = (List<Map<String, Object>>) sm.getOrDefault("steps", List.of());
-            for (Map<String, Object> stm : steps) {
-                ScenarioStep st = new ScenarioStep();
-                st.setScenarioId(s.getId());
-                st.setSeq(stm.get("seq") == null ? 1 : Integer.parseInt(String.valueOf(stm.get("seq"))));
-                st.setStepType(String.valueOf(stm.get("stepType")).toUpperCase());
-                st.setName(String.valueOf(stm.getOrDefault("name", st.getStepType())));
-                st.setConfigJson(asNullableString(stm.get("configJson")));
-                st.setContinueOnFailure(Boolean.parseBoolean(String.valueOf(stm.getOrDefault("continueOnFailure", false))));
-                stepRepository.save(st);
-            }
         }
 
         Map<String, Object> report = new LinkedHashMap<>();
