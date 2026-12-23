@@ -1,0 +1,1079 @@
+{
+  "info": {
+    "name": "KSAP API Sandbox",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Health Checks",
+      "item": [
+        {
+          "name": "Sandbox App Health (/actuator/health)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/actuator/health"
+          }
+        },
+        {
+          "name": "Simulated Health (/sys/{{profileCode}}/health)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sys/{{profileCode}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Profiles, Variables & Secrets",
+      "item": [
+        {
+          "name": "Create Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/profiles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{profileCode}}\",\n  \"name\": \"Partner API Sandbox\",\n  \"enabled\": true,\n  \"targetBaseUrl\": \"http://127.0.0.1:8099/sys/{{profileCode}}\",\n  \"targetAuthType\": \"NONE\",\n  \"repeatKeySource\": \"HEADER\",\n  \"repeatKeyName\": \"Idempotency-Key\",\n  \"tokenReceiverEnabled\": true,\n  \"tokenClientId\": \"{{clientId}}\",\n  \"tokenTtlSeconds\": 3600\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const d = pm.response.json();",
+                  "  if (d && d.id) pm.environment.set('profileId', d.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Profiles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/profiles"
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "Toggle Profile Enabled",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/profiles/{{profileId}}/enabled",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set Profile Override Mode",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/profiles/{{profileId}}/override-mode",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"overrideMode\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Upsert Profile Variable",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/profiles/{{profileId}}/variables",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"varKey\": \"plantCode\",\n  \"varValue\": \"PLANT01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const d = pm.response.json();",
+                  "  if (d && d.id) pm.environment.set('variableId', d.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Profile Variables",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/profiles/{{profileId}}/variables"
+          }
+        },
+        {
+          "name": "Delete Profile Variable",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/profiles/{{profileId}}/variables/{{variableId}}"
+          }
+        },
+        {
+          "name": "Create Secret (ENV)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/profiles/{{profileId}}/secrets",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"partner-secret\",\n  \"sourceType\": \"ENV\",\n  \"referenceValue\": \"env://PARTNER_CLIENT_SECRET\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const d = pm.response.json();",
+                  "  if (d && d.id) pm.environment.set('secretId', d.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Secrets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/profiles/{{profileId}}/secrets"
+          }
+        },
+        {
+          "name": "Delete Secret",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/profiles/{{profileId}}/secrets/{{secretId}}"
+          }
+        },
+        {
+          "name": "Export Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/profiles/{{profileId}}/export"
+          }
+        },
+        {
+          "name": "Import Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/profiles/import",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profile\": {\n    \"code\": \"imported-api\",\n    \"name\": \"Imported API\",\n    \"targetBaseUrl\": \"http://127.0.0.1:8080\"\n  },\n  \"variables\": [],\n  \"receivers\": [],\n  \"templates\": [],\n  \"rules\": [],\n  \"scenarios\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Receivers & Failure Modes",
+      "item": [
+        {
+          "name": "Create Receiver",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/receivers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profileId\": \"{{profileId}}\",\n  \"code\": \"submit-order\",\n  \"name\": \"Submit Order\",\n  \"enabled\": true,\n  \"isDefault\": false,\n  \"priority\": 100,\n  \"httpMethod\": \"POST\",\n  \"pathPattern\": \"/orders\",\n  \"requireToken\": false,\n  \"mode\": \"NORMAL\",\n  \"responseStatus\": 200,\n  \"responseBody\": \"{\\\"ackId\\\":\\\"ACK-{{seq}}\\\",\\\"orderRef\\\":\\\"{{req.body.$.orderId}}\\\"}\",\n  \"replayFirstResponse\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const d = pm.response.json();",
+                  "  if (d && d.id) pm.environment.set('receiverId', d.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Receivers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/receivers?profileId={{profileId}}"
+          }
+        },
+        {
+          "name": "Get Receiver",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/receivers/{{receiverId}}"
+          }
+        },
+        {
+          "name": "Set Mode - NORMAL",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/receivers/{{receiverId}}/mode",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"NORMAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set Mode - DOWN",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/receivers/{{receiverId}}/mode",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"DOWN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set Mode - FAIL_N_THEN_OK",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/receivers/{{receiverId}}/mode",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"FAIL_N_THEN_OK\",\n  \"failCountTarget\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set Mode - REJECT",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/receivers/{{receiverId}}/mode",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"REJECT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set Mode - SLOW",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/receivers/{{receiverId}}/mode",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"SLOW\",\n  \"slowDelayMs\": 2000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set Mode - NO_ACK",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/receivers/{{receiverId}}/mode",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"NO_ACK\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set Mode - AUTH_FAIL",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/receivers/{{receiverId}}/mode",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"AUTH_FAIL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Receiver",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/receivers/{{receiverId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. OAuth Token & Inbound Receive",
+      "item": [
+        {
+          "name": "Get OAuth Token",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/sys/{{profileCode}}/oauth/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{clientId}}"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{clientSecret}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const d = pm.response.json();",
+                  "  if (d && d.access_token) pm.environment.set('accessToken', d.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Call Inbound Endpoint",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/sys/{{profileCode}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"ORD-1001\",\n  \"plant\": \"{{var.plantCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Templates & Outbound Send",
+      "item": [
+        {
+          "name": "Create Template",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/templates",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profileId\": \"{{profileId}}\",\n  \"code\": \"ORDER_SEND\",\n  \"name\": \"Send Order\",\n  \"httpMethod\": \"POST\",\n  \"pathTemplate\": \"/orders\",\n  \"headers\": \"{\\\"Content-Type\\\":\\\"application/json\\\",\\\"Idempotency-Key\\\":\\\"{{uuid}}\\\"}\",\n  \"bodyTemplate\": \"{\\\"orderId\\\":\\\"ORD-{{seq}}\\\",\\\"timestamp\\\":\\\"{{now}}\\\",\\\"plant\\\":\\\"{{var.plantCode}}\\\"}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const d = pm.response.json();",
+                  "  if (d && d.id) pm.environment.set('templateId', d.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add Template Extract",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/templates/{{templateId}}/extracts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source\": \"RESPONSE\",\n  \"varName\": \"ackId\",\n  \"jsonPath\": \"$.ackId\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const d = pm.response.json();",
+                  "  if (d && d.id) pm.environment.set('extractId', d.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Render Template Preview",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/templates/{{templateId}}/render",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plantCode\": \"PLANT01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Send Template",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/templates/{{templateId}}/send",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variables\": {\n    \"plantCode\": \"PLANT01\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List Session Vars",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/templates/session-vars/{{profileId}}"
+          }
+        },
+        {
+          "name": "Clear Session Vars",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/templates/session-vars/{{profileId}}"
+          }
+        },
+        {
+          "name": "Check Status Template",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/profiles/{{profileId}}/check-status",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Template",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/templates/{{templateId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Auto-Reply Rules",
+      "item": [
+        {
+          "name": "Create Rule",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/rules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Auto Reply Order\",\n  \"receiverId\": \"{{receiverId}}\",\n  \"templateId\": \"{{templateId}}\",\n  \"delaySeconds\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const d = pm.response.json();",
+                  "  if (d && d.id) pm.environment.set('ruleId', d.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Rules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/rules?receiverId={{receiverId}}"
+          }
+        },
+        {
+          "name": "Enable Rule",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/rules/{{ruleId}}/enabled",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Disable Rule",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/rules/{{ruleId}}/enabled",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Rule",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/rules/{{ruleId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Scenarios & Runs",
+      "item": [
+        {
+          "name": "Create Scenario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/scenarios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profileId\": \"{{profileId}}\",\n  \"code\": \"S1_SMOKE\",\n  \"name\": \"Smoke Scenario\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const d = pm.response.json();",
+                  "  if (d && d.id) pm.environment.set('scenarioId', d.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add Step (SEND)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/scenarios/{{scenarioId}}/steps",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seq\": 1,\n  \"stepType\": \"SEND\",\n  \"name\": \"Send Order\",\n  \"configJson\": \"{\\\"templateCode\\\":\\\"ORDER_SEND\\\",\\\"expectedStatus\\\":200}\",\n  \"continueOnFailure\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const d = pm.response.json();",
+                  "  if (d && d.id) pm.environment.set('stepId', d.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add Step (ASSERT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/scenarios/{{scenarioId}}/steps",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seq\": 2,\n  \"stepType\": \"ASSERT\",\n  \"name\": \"Assert Ack Present\",\n  \"configJson\": \"{\\\"jsonPath\\\":\\\"$.ackId\\\",\\\"operator\\\":\\\"contains\\\",\\\"expected\\\":\\\"ACK-\\\"}\",\n  \"continueOnFailure\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Start Scenario Run",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/scenarios/{{scenarioId}}/runs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plantCode\": \"PLANT01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const d = pm.response.json();",
+                  "  if (d && d.id) pm.environment.set('runId', d.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Scenario Runs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/scenarios/{{scenarioId}}/runs"
+          }
+        },
+        {
+          "name": "Get Run Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/scenarios/runs/{{runId}}"
+          }
+        },
+        {
+          "name": "Complete Manual Step",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/scenarios/runs/{{runId}}/manual",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proceed\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Stop Run",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/scenarios/runs/{{runId}}/stop"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Exchange Log",
+      "item": [
+        {
+          "name": "List Exchanges",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/exchanges?profileId={{profileId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const arr = pm.response.json();",
+                  "  if (Array.isArray(arr) && arr.length > 0) pm.environment.set('exchangeId', arr[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Exchange Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/exchanges/{{exchangeId}}"
+          }
+        },
+        {
+          "name": "Group By Repeat Key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/exchanges/groups?profileId={{profileId}}"
+          }
+        },
+        {
+          "name": "Resend Exchange",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/sandbox/exchanges/{{exchangeId}}/resend"
+          }
+        },
+        {
+          "name": "Save Exchange As Template",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sandbox/exchanges/{{exchangeId}}/save-as-template",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"FROM_LOG\",\n  \"name\": \"Saved From Log\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

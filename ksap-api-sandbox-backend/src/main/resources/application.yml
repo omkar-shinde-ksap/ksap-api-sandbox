@@ -1,0 +1,35 @@
+server:
+  address: 127.0.0.1
+  port: 8099
+
+spring:
+  application:
+    name: ksap-api-sandbox
+  profiles:
+    default: local
+  datasource:
+    url: ${APISANDBOX_DB_URL:jdbc:postgresql://localhost:5432/apisandbox}
+    driver-class-name: org.postgresql.Driver
+    username: ${APISANDBOX_DB_USER:postgres}
+    password: ${APISANDBOX_DB_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+api-sandbox:
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+  exchange:
+    max-body-bytes: 1048576
+    retention-days: 14
+    max-rows: 50000
+  scenario:
+    retention-days: 90
