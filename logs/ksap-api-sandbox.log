@@ -1,0 +1,87 @@
+2026-12-28 10:47:43.786 INFO  [no-req] c.k.apisandbox.ApiSandboxApplication - Starting ApiSandboxApplication using Java 25.0.5.1 with PID 29768 (C:\Users\KSAP-ADMIN\Desktop\ksap-api-sandbox\ksap-api-sandbox-backend\target\classes started by KSAP-ADMIN in C:\Users\KSAP-ADMIN\Desktop\ksap-api-sandbox)
+2026-12-28 10:47:43.790 INFO  [no-req] c.k.apisandbox.ApiSandboxApplication - No active profile set, falling back to 1 default profile: "local"
+2026-12-28 10:47:43.941 INFO  [no-req] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 9.1.3.Final
+2026-12-28 10:47:44.416 INFO  [no-req] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-28 10:47:44.471 INFO  [no-req] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 46 ms. Found 12 JPA repository interfaces.
+2026-12-28 10:47:44.871 INFO  [no-req] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 8099 (http)
+2026-12-28 10:47:44.879 INFO  [no-req] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-127.0.0.1-8099"]
+2026-12-28 10:47:44.879 INFO  [no-req] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-28 10:47:44.881 INFO  [no-req] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-12-28 10:47:44.911 INFO  [no-req] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 1087 ms
+2026-12-28 10:47:45.210 INFO  [no-req] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-28 10:47:45.508 INFO  [no-req] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1a7e799e
+2026-12-28 10:47:45.510 INFO  [no-req] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-28 10:47:45.540 INFO  [no-req] org.flywaydb.core.FlywayExecutor - Database: jdbc:postgresql://localhost:5432/apisandbox (PostgreSQL 16.16)
+2026-12-28 10:47:45.628 INFO  [no-req] o.f.core.internal.command.DbValidate - Successfully validated 1 migration (execution time 00:00.051s)
+2026-12-28 10:47:45.681 INFO  [no-req] o.f.core.internal.command.DbMigrate - Current version of schema "public": 1
+2026-12-28 10:47:45.681 INFO  [no-req] o.f.core.internal.command.DbMigrate - Schema "public" is up to date. No migration necessary.
+2026-12-28 10:47:45.828 INFO  [no-req] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-28 10:47:45.908 INFO  [no-req] org.hibernate.orm.core - HHH000001: Hibernate ORM core version 7.4.5.Final
+2026-12-28 10:47:46.358 INFO  [no-req] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-28 10:47:46.518 INFO  [no-req] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:5432/apisandbox]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 16.16
+	Default catalog/schema: apisandbox/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-28 10:47:47.861 INFO  [no-req] org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-28 10:47:47.908 INFO  [no-req] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-28 10:47:47.968 INFO  [no-req] o.s.d.j.r.q.QueryEnhancerFactories - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-28 10:47:49.858 INFO  [no-req] o.s.b.a.e.web.EndpointLinksResolver - Exposing 1 endpoint beneath base path '/actuator'
+2026-12-28 10:47:49.928 INFO  [no-req] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-127.0.0.1-8099"]
+2026-12-28 10:47:49.948 INFO  [no-req] o.s.boot.tomcat.TomcatWebServer - Tomcat started on port 8099 (http) with context path '/'
+2026-12-28 10:47:49.960 INFO  [no-req] c.k.apisandbox.ApiSandboxApplication - Started ApiSandboxApplication in 6.599 seconds (process running for 7.152)
+2026-12-28 10:47:50.048 INFO  [no-req] c.k.a.e.service.ExchangeRetentionJob - Retention purge done: exchangesOld=0, exchangesOverflow=0, scenarioRunsOld=0
+2026-12-28 10:47:50.490 INFO  [no-req] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-28 10:47:50.490 INFO  [no-req] o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-12-28 10:47:50.491 INFO  [no-req] o.s.web.servlet.DispatcherServlet - Completed initialization in 1 ms
+2026-12-28 10:50:23.492 INFO  [f043819d] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/profiles -> 200 (120 ms)
+2026-12-28 10:50:23.492 INFO  [6e3c130f] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/profiles -> 200 (120 ms)
+2026-12-28 10:50:30.919 INFO  [2ad0a460] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/profiles/55d85c0c-8539-4d65-bd2a-bab29a2e2ce7 -> 200 (22 ms)
+2026-12-28 10:50:30.919 INFO  [2c73c5cd] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/profiles/55d85c0c-8539-4d65-bd2a-bab29a2e2ce7 -> 200 (21 ms)
+2026-12-28 10:50:31.028 INFO  [1abf8451] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/receivers -> 200 (68 ms)
+2026-12-28 10:50:31.028 INFO  [2625c40e] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/receivers -> 200 (67 ms)
+2026-12-28 10:50:34.297 INFO  [fd12201d] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/templates/session-vars/55d85c0c-8539-4d65-bd2a-bab29a2e2ce7 -> 200 (3 ms)
+2026-12-28 10:50:34.302 INFO  [13fd1789] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/templates/session-vars/55d85c0c-8539-4d65-bd2a-bab29a2e2ce7 -> 200 (1 ms)
+2026-12-28 10:50:34.308 INFO  [f1732740] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/templates -> 200 (6 ms)
+2026-12-28 10:50:34.308 INFO  [326a8166] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/templates -> 200 (11 ms)
+2026-12-28 10:50:34.345 INFO  [b789a248] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/templates/522ab397-6670-4143-8f53-d9413f4de7fd/extracts -> 200 (11 ms)
+2026-12-28 10:50:43.467 INFO  [7344c20c] c.k.a.common.web.RequestIdFilter - DELETE /api/sandbox/templates/522ab397-6670-4143-8f53-d9413f4de7fd -> 204 (80 ms)
+2026-12-28 10:50:43.489 INFO  [9f47372d] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/templates/88e4a3e1-ed37-4430-8185-e4a15226c4d9/extracts -> 200 (6 ms)
+2026-12-28 10:50:49.960 INFO  [d66df30c] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/receivers -> 200 (7 ms)
+2026-12-28 10:50:49.962 INFO  [eb3d4bc6] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/templates -> 200 (4 ms)
+2026-12-28 10:50:49.962 INFO  [4921902f] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/templates -> 200 (2 ms)
+2026-12-28 10:50:49.964 INFO  [1678be29] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/receivers -> 200 (4 ms)
+2026-12-28 10:50:49.975 INFO  [c103bc8e] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/rules -> 200 (6 ms)
+2026-12-28 10:50:49.975 INFO  [e89789da] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/rules -> 200 (7 ms)
+2026-12-28 10:50:49.976 INFO  [c7015165] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/rules -> 200 (8 ms)
+2026-12-28 10:50:49.981 INFO  [b3f0ddf7] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/rules -> 200 (3 ms)
+2026-12-28 10:50:49.982 INFO  [22e74499] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/rules -> 200 (2 ms)
+2026-12-28 10:50:49.983 INFO  [2623e405] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/rules -> 200 (2 ms)
+2026-12-28 10:50:51.631 INFO  [1b47a6e3] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/scenarios -> 200 (8 ms)
+2026-12-28 10:50:51.631 INFO  [f404bc03] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/scenarios -> 200 (8 ms)
+2026-12-28 10:50:51.662 INFO  [4f069e93] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/scenarios/c2644c35-f299-4257-9bfa-991152f81a5f/runs -> 200 (6 ms)
+2026-12-28 10:50:51.664 INFO  [b288583d] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/scenarios/c2644c35-f299-4257-9bfa-991152f81a5f/steps -> 200 (9 ms)
+2026-12-28 10:50:51.674 INFO  [3bdb5f18] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/scenarios/c2644c35-f299-4257-9bfa-991152f81a5f/runs -> 200 (4 ms)
+2026-12-28 10:50:51.675 INFO  [803d64f6] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/scenarios/c2644c35-f299-4257-9bfa-991152f81a5f/steps -> 200 (5 ms)
+2026-12-28 10:51:02.172 INFO  [b6a32b52] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/scenarios/runs/5fb477da-9575-40ba-8cdb-9fc12771f06a -> 200 (11 ms)
+2026-12-28 10:51:11.371 INFO  [644d923d] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/exchanges -> 200 (30 ms)
+2026-12-28 10:55:53.999 INFO  [9b3e05ea] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/receivers -> 200 (8 ms)
+2026-12-28 10:55:54.005 INFO  [0e7f9135] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/receivers -> 200 (7 ms)
+2026-12-28 10:55:56.997 INFO  [66dce6f5] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/profiles -> 200 (5 ms)
+2026-12-28 10:55:56.997 INFO  [a7787f77] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/profiles -> 200 (4 ms)
+2026-12-28 11:09:30.281 INFO  [a5fbe855] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/profiles/55d85c0c-8539-4d65-bd2a-bab29a2e2ce7 -> 200 (89 ms)
+2026-12-28 11:09:30.281 INFO  [98902c7f] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/profiles/55d85c0c-8539-4d65-bd2a-bab29a2e2ce7 -> 200 (90 ms)
+2026-12-28 11:09:30.345 INFO  [f75f5929] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/receivers -> 200 (28 ms)
+2026-12-28 11:09:30.345 INFO  [0e46f49f] c.k.a.common.web.RequestIdFilter - GET /api/sandbox/receivers -> 200 (28 ms)
+2026-12-28 11:17:24.758 INFO  [no-req] o.s.boot.tomcat.GracefulShutdown - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-28 11:17:24.761 INFO  [no-req] o.s.boot.tomcat.GracefulShutdown - Graceful shutdown complete
+2026-12-28 11:17:24.772 INFO  [no-req] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-28 11:17:24.778 INFO  [no-req] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-12-28 11:17:24.781 INFO  [no-req] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.

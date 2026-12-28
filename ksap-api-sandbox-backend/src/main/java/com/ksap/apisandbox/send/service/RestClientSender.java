@@ -13,6 +13,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,8 @@ import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class RestClientSender {
+
+    private static final Logger log = LoggerFactory.getLogger(RestClientSender.class);
 
     private final RestClient restClient;
     private final PlaceholderRenderer placeholderRenderer;
@@ -145,12 +149,22 @@ public class RestClientSender {
             if (statusCode == 401
                     && !isRetryAfter401
                     && "OAUTH2_CC".equalsIgnoreCase(profile.getTargetAuthType())) {
+                log.info("Outbound 401 on OAUTH2_CC, refreshing token and retrying: profile={}, url={}",
+                        profile.getCode(), url);
                 authProvider.evictToken(profile.getId());
                 return executeRaw(profile, method, url, baseHeaders, body, templateId, ruleId, scenarioRunId, true);
             }
+            log.warn("Outbound error response: profile={}, {} {} -> {}",
+                    profile.getCode(), method.toUpperCase(), url, statusCode);
+        } catch (Exception e) {
+            log.error("Outbound call failed: profile={}, {} {}, error={}",
+                    profile.getCode(), method.toUpperCase(), url, e.getMessage(), e);
+            throw e;
         }
 
         long durationMs = (System.nanoTime() - startNanos) / 1_000_000;
+        log.info("Outbound sent: profile={}, {} {} -> {} ({} ms)",
+                profile.getCode(), method.toUpperCase(), url, statusCode, durationMs);
         Exchange saved = exchangeRecorder.recordSent(profile, method.toUpperCase(), url, statusCode, durationMs,
                 finalHeaders, body, responseHeaders, responseBody, templateId, ruleId, scenarioRunId, startedAt);
 

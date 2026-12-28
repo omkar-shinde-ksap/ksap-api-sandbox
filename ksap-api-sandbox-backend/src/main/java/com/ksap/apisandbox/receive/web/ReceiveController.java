@@ -23,6 +23,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,6 +35,8 @@ import tools.jackson.databind.ObjectMapper;
 
 @RestController
 public class ReceiveController {
+
+    private static final Logger log = LoggerFactory.getLogger(ReceiveController.class);
 
     private final ProfileRepository profileRepository;
     private final ReceiverRepository receiverRepository;
@@ -78,6 +82,7 @@ public class ReceiveController {
 
         Optional<Profile> profileOpt = profileRepository.findByCode(code);
         if (profileOpt.isEmpty() || !profileOpt.get().isEnabled()) {
+            log.warn("Profile not found or disabled: code={}, path={}", code, subPath);
             return notFound(code, subPath);
         }
 
@@ -91,6 +96,7 @@ public class ReceiveController {
         Optional<Receiver> matchedOpt = requestMatcher.match(enabled, request.getMethod(), subPath, reqHeaders, reqBody);
 
         if (matchedOpt.isEmpty()) {
+            log.warn("No matching receiver: profile={}, method={}, path={}", code, request.getMethod(), subPath);
             String errBody = notFoundBody(code, subPath);
             Map<String, String> resHeaders = Map.of("Content-Type", MediaType.APPLICATION_JSON_VALUE);
             long durationMs = (System.nanoTime() - startNanos) / 1_000_000;
@@ -104,6 +110,7 @@ public class ReceiveController {
         if (receiver.isRequireToken()) {
             String bearer = extractBearerToken(reqHeaders);
             if (!tokenReceiverService.isValidToken(profile.getId(), bearer)) {
+                log.warn("Rejected unauthorized call: profile={}, receiver={}, path={}", code, receiver.getCode(), subPath);
                 String errBody = "{\"error\":\"Unauthorized\"}";
                 Map<String, String> resHeaders = Map.of("Content-Type", MediaType.APPLICATION_JSON_VALUE);
                 long durationMs = (System.nanoTime() - startNanos) / 1_000_000;
@@ -131,6 +138,8 @@ public class ReceiveController {
                     resBody = first.get().getResponseBody() == null ? "" : first.get().getResponseBody();
                     resHeaders = parseHeaders(first.get().getResponseHeaders());
                     replayed = true;
+                    log.info("Replayed first response: profile={}, receiver={}, repeatKey={}, status={}",
+                            code, receiver.getCode(), repeatKey, status);
                 }
             }
         }
