@@ -38,11 +38,6 @@ public class ExchangeRetentionJob {
     }
 
     @EventListener(ApplicationReadyEvent.class)
-    @Transactional
-    public void purgeOnStartup() {
-        purge();
-    }
-
     @Scheduled(cron = "0 0 2 * * *")
     @Transactional
     public void purge() {

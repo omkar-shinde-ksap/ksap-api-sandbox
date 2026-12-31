@@ -45,18 +45,18 @@ public class OutboundAuthProvider {
             case "NONE" -> headers;
             case "BASIC" -> {
                 String user = config.getOrDefault("username", "");
-                String pass = resolveSecret(profile);
+                String pass = resolveSecret(profile, config, "password");
                 String encoded = Base64.getEncoder().encodeToString((user + ":" + pass).getBytes(StandardCharsets.UTF_8));
                 headers.put("Authorization", "Basic " + encoded);
                 yield headers;
             }
             case "BEARER_STATIC" -> {
-                headers.put("Authorization", "Bearer " + resolveSecret(profile));
+                headers.put("Authorization", "Bearer " + resolveSecret(profile, config, "token"));
                 yield headers;
             }
             case "API_KEY_HEADER" -> {
                 String headerName = config.getOrDefault("headerName", "X-API-Key");
-                headers.put(headerName, resolveSecret(profile));
+                headers.put(headerName, resolveSecret(profile, config, "apiKey"));
                 yield headers;
             }
             case "OAUTH2_CC" -> {
@@ -84,7 +84,7 @@ public class OutboundAuthProvider {
         if (tokenUrl == null || tokenUrl.isBlank() || clientId == null || clientId.isBlank()) {
             throw new IllegalArgumentException("OAUTH2_CC requires tokenUrl and clientId in targetAuthConfig");
         }
-        String clientSecret = resolveSecret(profile);
+        String clientSecret = resolveSecret(profile, config, "clientSecret");
 
         StringBuilder form = new StringBuilder();
         form.append("grant_type=client_credentials");
@@ -120,9 +120,13 @@ public class OutboundAuthProvider {
         }
     }
 
-    private String resolveSecret(Profile profile) {
+    private String resolveSecret(Profile profile, Map<String, String> config, String directKey) {
+        String direct = config.get(directKey);
+        if (direct != null && !direct.isBlank()) {
+            return direct;
+        }
         return secretResolverService.resolve(profile.getTargetSecretId())
-                .orElseThrow(() -> new IllegalStateException("Target secret missing or unreadable for profile: " + profile.getCode()));
+                .orElseThrow(() -> new IllegalStateException("Target secret missing for profile: " + profile.getCode()));
     }
 
     private Map<String, String> parseConfig(String configJson) {

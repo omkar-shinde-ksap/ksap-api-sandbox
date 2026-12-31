@@ -3,4 +3,4 @@ data/
 .idea/
 *.iml
 .env
-*.logs
+*.log

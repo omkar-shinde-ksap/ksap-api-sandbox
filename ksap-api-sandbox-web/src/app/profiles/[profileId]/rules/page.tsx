@@ -9,6 +9,7 @@ import { Dropdown } from "primereact/dropdown";
 import { InputNumber } from "primereact/inputnumber";
 import { InputSwitch } from "primereact/inputswitch";
 import { InputText } from "primereact/inputtext";
+import { InputTextarea } from "primereact/inputtextarea";
 import { receiverApi } from "@/entities/receiver/api";
 import { Receiver } from "@/entities/receiver/types";
 import { ruleApi } from "@/entities/rule/api";
@@ -30,6 +31,7 @@ export default function RulesPage() {
   const [receiverId, setReceiverId] = useState("");
   const [templateId, setTemplateId] = useState("");
   const [delaySeconds, setDelaySeconds] = useState(2);
+  const [bodyConditions, setBodyConditions] = useState("");
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
@@ -57,6 +59,7 @@ export default function RulesPage() {
     setReceiverId(receivers[0]?.id || "");
     setTemplateId(templates[0]?.id || "");
     setDelaySeconds(2);
+    setBodyConditions("");
     setShowDialog(true);
   };
 
@@ -66,6 +69,7 @@ export default function RulesPage() {
     setReceiverId(rule.receiverId);
     setTemplateId(rule.templateId);
     setDelaySeconds(rule.delaySeconds);
+    setBodyConditions(rule.bodyConditions || "");
     setShowDialog(true);
   };
 
@@ -73,6 +77,14 @@ export default function RulesPage() {
     if (!name.trim() || !receiverId || !templateId) {
       toast.error("Name, Receiver, and Template are required");
       return;
+    }
+    if (bodyConditions.trim()) {
+      try {
+        JSON.parse(bodyConditions);
+      } catch {
+        toast.error("Body Conditions must be valid JSON");
+        return;
+      }
     }
     setSaving(true);
     try {
@@ -82,11 +94,12 @@ export default function RulesPage() {
           receiverId,
           templateId,
           delaySeconds,
+          bodyConditions: bodyConditions.trim() || null,
           enabled: editingRule.enabled
         });
         toast.success("Rule updated");
       } else {
-        await ruleApi.create({ name: name.trim(), receiverId, templateId, delaySeconds });
+        await ruleApi.create({ name: name.trim(), receiverId, templateId, delaySeconds, bodyConditions: bodyConditions.trim() || null });
         toast.success("Rule created (starts disabled)");
       }
       setShowDialog(false);
@@ -211,6 +224,16 @@ export default function RulesPage() {
           <div>
             <label className="block text-xs font-semibold text-700 mb-1">Delay (seconds)</label>
             <InputNumber value={delaySeconds} min={0} onValueChange={(e) => setDelaySeconds(e.value || 0)} className="w-full" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-700 mb-1">Body Conditions (JSON, optional)</label>
+            <InputTextarea
+              value={bodyConditions}
+              onChange={(e) => setBodyConditions(e.target.value)}
+              rows={3}
+              placeholder='{"$.FacilityCode":"DEMO-SITE-01"}'
+              className="w-full mono text-xs"
+            />
           </div>
           <div className="flex justify-content-end gap-3 pt-2 border-top-1 surface-border">
             <Button label="Cancel" outlined onClick={() => setShowDialog(false)} />

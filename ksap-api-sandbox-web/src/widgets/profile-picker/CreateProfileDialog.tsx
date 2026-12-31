@@ -12,6 +12,7 @@ import { profileApi } from "@/entities/profile/api";
 import { Profile, TargetAuthType } from "@/entities/profile/types";
 import { formatApiError } from "@/shared/api/sandboxClient";
 import { useAppToast } from "@/app/providers";
+import { buildAuthConfigJson, OutboundAuthFields } from "@/widgets/profile-shell/OutboundAuthFields";
 
 const AUTH_OPTIONS: TargetAuthType[] = ["NONE", "BASIC", "BEARER_STATIC", "API_KEY_HEADER", "OAUTH2_CC"];
 
@@ -26,8 +27,9 @@ export function CreateProfileDialog({ visible, onHide, onCreated }: Props) {
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [targetBaseUrl, setTargetBaseUrl] = useState("");
+  const [targetUrlEdited, setTargetUrlEdited] = useState(false);
   const [targetAuthType, setTargetAuthType] = useState<TargetAuthType>("NONE");
-  const [targetAuthConfig, setTargetAuthConfig] = useState("");
+  const [authConfigValues, setAuthConfigValues] = useState<Record<string, string>>({});
   const [repeatKeyName, setRepeatKeyName] = useState("Idempotency-Key");
   const [tokenReceiverEnabled, setTokenReceiverEnabled] = useState(false);
   const [tokenClientId, setTokenClientId] = useState("");
@@ -38,8 +40,9 @@ export function CreateProfileDialog({ visible, onHide, onCreated }: Props) {
     setCode("");
     setName("");
     setTargetBaseUrl("");
+    setTargetUrlEdited(false);
     setTargetAuthType("NONE");
-    setTargetAuthConfig("");
+    setAuthConfigValues({});
     setRepeatKeyName("Idempotency-Key");
     setTokenReceiverEnabled(false);
     setTokenClientId("");
@@ -51,14 +54,7 @@ export function CreateProfileDialog({ visible, onHide, onCreated }: Props) {
       toast.error("Code, Name, and Target Base URL are required");
       return;
     }
-    if (targetAuthConfig.trim()) {
-      try {
-        JSON.parse(targetAuthConfig);
-      } catch {
-        toast.error("Target Auth Config must be valid JSON");
-        return;
-      }
-    }
+
     setSaving(true);
     try {
       const created = await profileApi.create({
@@ -67,7 +63,7 @@ export function CreateProfileDialog({ visible, onHide, onCreated }: Props) {
         enabled: true,
         targetBaseUrl: targetBaseUrl.trim().replace(/\/+$/, ""),
         targetAuthType,
-        targetAuthConfig: targetAuthConfig.trim() || null,
+        targetAuthConfig: buildAuthConfigJson(targetAuthType, authConfigValues),
         repeatKeySource: "HEADER",
         repeatKeyName: repeatKeyName.trim() || "Idempotency-Key",
         tokenReceiverEnabled,
@@ -91,7 +87,18 @@ export function CreateProfileDialog({ visible, onHide, onCreated }: Props) {
         <div className="grid">
           <div className="col-12 md:col-6">
             <label className="block text-xs font-semibold text-700 mb-1">Profile Code *</label>
-            <InputText value={code} onChange={(e) => setCode(e.target.value)} placeholder="oc-sap" className="w-full" />
+            <InputText
+              value={code}
+              onChange={(e) => {
+                const next = e.target.value;
+                setCode(next);
+                if (!targetUrlEdited) {
+                  setTargetBaseUrl(next.trim() ? `http://127.0.0.1:8099/sys/${next.trim()}` : "");
+                }
+              }}
+              placeholder="yms-dev"
+              className="w-full"
+            />
           </div>
           <div className="col-12 md:col-6">
             <label className="block text-xs font-semibold text-700 mb-1">Profile Name *</label>
@@ -102,10 +109,17 @@ export function CreateProfileDialog({ visible, onHide, onCreated }: Props) {
           <label className="block text-xs font-semibold text-700 mb-1">Target Base URL *</label>
           <InputText
             value={targetBaseUrl}
-            onChange={(e) => setTargetBaseUrl(e.target.value)}
-            placeholder="http://localhost:8080"
+            onChange={(e) => {
+              const next = e.target.value;
+              setTargetBaseUrl(next);
+              setTargetUrlEdited(next.trim().length > 0);
+            }}
+            placeholder="http://127.0.0.1:8099/sys/{code}"
             className="w-full mono text-sm"
           />
+          <div className="text-xs text-500 mt-1">
+            Auto-filled for local sandbox. Replace with the real YMS URL when connecting externally.
+          </div>
         </div>
         <div className="grid">
           <div className="col-12 md:col-6">
@@ -122,18 +136,11 @@ export function CreateProfileDialog({ visible, onHide, onCreated }: Props) {
             <InputText value={repeatKeyName} onChange={(e) => setRepeatKeyName(e.target.value)} className="w-full mono text-sm" />
           </div>
         </div>
-        {targetAuthType !== "NONE" && (
-          <div>
-            <label className="block text-xs font-semibold text-700 mb-1">Target Auth Config (JSON)</label>
-            <InputTextarea
-              value={targetAuthConfig}
-              onChange={(e) => setTargetAuthConfig(e.target.value)}
-              rows={3}
-              placeholder='{"tokenUrl":"https://...","clientId":"...","scope":"..."}'
-              className="w-full mono text-xs"
-            />
-          </div>
-        )}
+        <OutboundAuthFields
+          authType={targetAuthType}
+          configValues={authConfigValues}
+          onConfigChange={setAuthConfigValues}
+        />
         <div className="flex align-items-center gap-2 pt-1">
           <Checkbox
             inputId="token-rcv-enabled"

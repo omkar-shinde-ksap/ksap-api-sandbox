@@ -8,12 +8,11 @@ import { DataTable } from "primereact/datatable";
 import { Dialog } from "primereact/dialog";
 import { Dropdown } from "primereact/dropdown";
 import { InputNumber } from "primereact/inputnumber";
-import { InputSwitch } from "primereact/inputswitch";
 import { InputText } from "primereact/inputtext";
 import { Sidebar } from "primereact/sidebar";
 import { TabPanel, TabView } from "primereact/tabview";
 import { exchangeApi } from "@/entities/exchange/api";
-import { Exchange, ExchangeGroup } from "@/entities/exchange/types";
+import { Exchange } from "@/entities/exchange/types";
 import { formatApiError } from "@/shared/api/sandboxClient";
 import { DirectionBadge, HttpStatusBadge, MethodBadge, prettyJson } from "@/shared/ui/StatusBadges";
 import { useAppToast } from "@/app/providers";
@@ -25,12 +24,41 @@ const DIRECTIONS = [
   { label: "SENT", value: "SENT" }
 ];
 
+const ESSENTIAL_HEADERS = new Set([
+  "content-type",
+  "accept",
+  "authorization",
+  "repeat-key",
+  "idempotency-key",
+  "x-api-key",
+  "x-correlation-id",
+  "x-request-id",
+  "location",
+  "retry-after",
+  "www-authenticate"
+]);
+
+function filterEssentialHeaders(raw: string | null): string {
+  if (!raw || !raw.trim()) return "—";
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const kept: Record<string, unknown> = {};
+    Object.entries(parsed).forEach(([k, v]) => {
+      if (ESSENTIAL_HEADERS.has(k.toLowerCase())) {
+        kept[k] = v;
+      }
+    });
+    if (Object.keys(kept).length === 0) return "—";
+    return JSON.stringify(kept, null, 2);
+  } catch {
+    return raw;
+  }
+}
+
 export default function ExchangesPage() {
   const { profileId } = useParams<{ profileId: string }>();
   const toast = useAppToast();
   const [exchanges, setExchanges] = useState<Exchange[]>([]);
-  const [groups, setGroups] = useState<ExchangeGroup[]>([]);
-  const [groupMode, setGroupMode] = useState(false);
   const [direction, setDirection] = useState("");
   const [q, setQ] = useState("");
   const [minStatus, setMinStatus] = useState<number | null>(null);
@@ -44,25 +72,21 @@ export default function ExchangesPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      if (groupMode) {
-        setGroups(await exchangeApi.groups(profileId));
-      } else {
-        setExchanges(
-          await exchangeApi.search({
-            profileId,
-            direction: direction || undefined,
-            q: q.trim() || undefined,
-            minStatus: minStatus ?? undefined,
-            maxStatus: maxStatus ?? undefined
-          })
-        );
-      }
+      setExchanges(
+        await exchangeApi.search({
+          profileId,
+          direction: direction || undefined,
+          q: q.trim() || undefined,
+          minStatus: minStatus ?? undefined,
+          maxStatus: maxStatus ?? undefined
+        })
+      );
     } catch (err) {
       toast.error(formatApiError(err));
     } finally {
       setLoading(false);
     }
-  }, [profileId, groupMode, direction, q, minStatus, maxStatus, toast]);
+  }, [profileId, direction, q, minStatus, maxStatus, toast]);
 
   useEffect(() => {
     const t = setTimeout(load, 250);
@@ -100,52 +124,40 @@ export default function ExchangesPage() {
           <h1 className="text-xl font-bold text-900 m-0">Exchanges</h1>
           <p className="text-sm text-600 mt-1 mb-0">Inspect inbound, replayed, and outbound traffic in real time.</p>
         </div>
-        <div className="flex align-items-center gap-3">
-          <span className="text-xs font-medium text-700">Group by Repeat Key</span>
-          <InputSwitch checked={groupMode} onChange={(e) => setGroupMode(Boolean(e.value))} />
-          <Button icon="pi pi-refresh" outlined size="small" onClick={load} />
-        </div>
+        <Button icon="pi pi-refresh" outlined size="small" onClick={load} />
       </div>
 
-      {!groupMode && (
-        <div className="flex flex-wrap gap-2 mb-3">
-          <InputText value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search url or payload..." className="flex-1" style={{ minWidth: 200 }} />
-          <Dropdown value={direction} options={DIRECTIONS} onChange={(e) => setDirection(e.value)} style={{ width: 170 }} />
-          <InputNumber value={minStatus} onValueChange={(e) => setMinStatus(e.value ?? null)} placeholder="Min status" style={{ width: 120 }} />
-          <InputNumber value={maxStatus} onValueChange={(e) => setMaxStatus(e.value ?? null)} placeholder="Max status" style={{ width: 120 }} />
-        </div>
-      )}
+      <div className="flex flex-wrap gap-3 mb-3">
+        <InputText value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search url or payload..." className="flex-1" style={{ minWidth: 200 }} />
+        <Dropdown value={direction} options={DIRECTIONS} onChange={(e) => setDirection(e.value)} style={{ width: 170 }} />
+        <InputNumber value={minStatus} useGrouping={false} onValueChange={(e) => setMinStatus(e.value ?? null)} placeholder="Min status" style={{ width: 120 }} inputClassName="w-full" />
+        <InputNumber value={maxStatus} useGrouping={false} onValueChange={(e) => setMaxStatus(e.value ?? null)} placeholder="Max status" style={{ width: 120 }} inputClassName="w-full" />
+      </div>
 
       <div className="sandbox-card sandbox-table-wrap">
-        {groupMode ? (
-          <pre className="sandbox-code-block mono" style={{ maxHeight: 520, borderRadius: 0 }}>
-            {JSON.stringify(groups, null, 2)}
-          </pre>
-        ) : (
-          <DataTable
-            value={exchanges}
-            loading={loading}
-            paginator
-            rows={20}
-            emptyMessage="No exchanges found."
-            stripedRows
-          >
-            <Column header="Direction" body={(ex: Exchange) => <DirectionBadge direction={ex.direction} />} style={{ width: 115 }} />
-            <Column header="Method" body={(ex: Exchange) => <MethodBadge method={ex.method} />} style={{ width: 90 }} />
-            <Column field="url" header="URL" className="mono text-xs" />
-            <Column field="repeatKey" header="Repeat Key" className="mono text-xs" />
-            <Column header="Status" body={(ex: Exchange) => <HttpStatusBadge status={ex.statusCode} />} style={{ width: 90 }} />
-            <Column header="Duration" body={(ex: Exchange) => `${ex.durationMs} ms`} style={{ width: 100 }} />
-            <Column field="occurredAt" header="Occurred At" className="text-xs" />
-            <Column
-              header="Actions"
-              body={(ex: Exchange) => (
-                <Button label="View" icon="pi pi-eye" outlined size="small" onClick={() => setSelected(ex)} />
-              )}
-              style={{ width: 105 }}
-            />
-          </DataTable>
-        )}
+        <DataTable
+          value={exchanges}
+          loading={loading}
+          paginator
+          rows={20}
+          emptyMessage="No exchanges found."
+          stripedRows
+        >
+          <Column header="Direction" body={(ex: Exchange) => <DirectionBadge direction={ex.direction} />} style={{ width: 115 }} />
+          <Column header="Method" body={(ex: Exchange) => <MethodBadge method={ex.method} />} style={{ width: 90 }} />
+          <Column field="url" header="URL" className="mono text-xs" />
+          <Column field="repeatKey" header="Repeat Key" className="mono text-xs" />
+          <Column header="Status" body={(ex: Exchange) => <HttpStatusBadge status={ex.statusCode} />} style={{ width: 90 }} />
+          <Column header="Duration" body={(ex: Exchange) => `${ex.durationMs} ms`} style={{ width: 100 }} />
+          <Column field="occurredAt" header="Occurred At" className="text-xs" />
+          <Column
+            header="Actions"
+            body={(ex: Exchange) => (
+              <Button label="View" icon="pi pi-eye" outlined size="small" onClick={() => setSelected(ex)} />
+            )}
+            style={{ width: 105 }}
+          />
+        </DataTable>
       </div>
 
       <Sidebar
@@ -156,7 +168,7 @@ export default function ExchangesPage() {
         header="Exchange Detail"
       >
         {selected && (
-          <div className="flex flex-column gap-3">
+          <div className="flex flex-column gap-3 pb-4">
             <div className="flex align-items-center gap-2 flex-wrap">
               <DirectionBadge direction={selected.direction} />
               <MethodBadge method={selected.method} />
@@ -171,19 +183,19 @@ export default function ExchangesPage() {
             <TabView>
               <TabPanel header="Request">
                 <div className="text-xs font-semibold text-600 mb-1">Headers</div>
-                <pre className="sandbox-code-block mono mb-2">{prettyJson(selected.requestHeaders)}</pre>
+                <pre className="sandbox-code-block mono mb-2">{filterEssentialHeaders(selected.requestHeaders)}</pre>
                 <div className="text-xs font-semibold text-600 mb-1">Body</div>
                 <pre className="sandbox-code-block mono">{prettyJson(selected.requestBody)}</pre>
               </TabPanel>
               <TabPanel header="Response">
                 <div className="text-xs font-semibold text-600 mb-1">Headers</div>
-                <pre className="sandbox-code-block mono mb-2">{prettyJson(selected.responseHeaders)}</pre>
+                <pre className="sandbox-code-block mono mb-2">{filterEssentialHeaders(selected.responseHeaders)}</pre>
                 <div className="text-xs font-semibold text-600 mb-1">Body</div>
                 <pre className="sandbox-code-block mono">{prettyJson(selected.responseBody)}</pre>
               </TabPanel>
             </TabView>
 
-            <div className="flex gap-2 pt-2 border-top-1 surface-border">
+            <div className="flex gap-3 pt-2 border-top-1 surface-border">
               <Button label="Resend" icon="pi pi-send" onClick={handleResend} className="flex-1" />
               <Button
                 label="Save as Template"

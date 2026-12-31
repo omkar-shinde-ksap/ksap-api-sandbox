@@ -15,9 +15,10 @@ import { profileApi } from "@/entities/profile/api";
 import { Profile, ProfileVariable, Secret, SecretSourceType, TargetAuthType } from "@/entities/profile/types";
 import { formatApiError } from "@/shared/api/sandboxClient";
 import { useAppToast } from "@/app/providers";
+import { buildAuthConfigJson, OutboundAuthFields, parseAuthConfig } from "./OutboundAuthFields";
 
 const AUTH_OPTIONS: TargetAuthType[] = ["NONE", "BASIC", "BEARER_STATIC", "API_KEY_HEADER", "OAUTH2_CC"];
-const OVERRIDE_OPTIONS = ["NONE", "NORMAL", "DOWN", "FAIL_N_THEN_OK", "REJECT", "SLOW", "NO_ACK", "AUTH_FAIL"];
+const OVERRIDE_OPTIONS = ["NONE", "NORMAL", "DOWN", "FAIL_N_THEN_OK", "REJECT", "SLOW", "NO_ACK"];
 const SECRET_SOURCES: SecretSourceType[] = ["ENV", "FILE"];
 
 interface Props {
@@ -35,7 +36,7 @@ export function ProfileSettingsDialog({ visible, profile, onHide, onUpdated }: P
   const [overrideMode, setOverrideMode] = useState(profile.overrideMode || "NONE");
   const [targetBaseUrl, setTargetBaseUrl] = useState(profile.targetBaseUrl);
   const [targetAuthType, setTargetAuthType] = useState<TargetAuthType>(profile.targetAuthType || "NONE");
-  const [targetAuthConfig, setTargetAuthConfig] = useState(profile.targetAuthConfig || "");
+  const [authConfigValues, setAuthConfigValues] = useState<Record<string, string>>(() => parseAuthConfig(profile.targetAuthConfig));
   const [targetSecretId, setTargetSecretId] = useState<string | null>(profile.targetSecretId);
   const [repeatKeyName, setRepeatKeyName] = useState(profile.repeatKeyName || "Idempotency-Key");
   const [tokenReceiverEnabled, setTokenReceiverEnabled] = useState(profile.tokenReceiverEnabled);
@@ -58,7 +59,7 @@ export function ProfileSettingsDialog({ visible, profile, onHide, onUpdated }: P
     setOverrideMode(profile.overrideMode || "NONE");
     setTargetBaseUrl(profile.targetBaseUrl);
     setTargetAuthType(profile.targetAuthType || "NONE");
-    setTargetAuthConfig(profile.targetAuthConfig || "");
+    setAuthConfigValues(parseAuthConfig(profile.targetAuthConfig));
     setTargetSecretId(profile.targetSecretId);
     setRepeatKeyName(profile.repeatKeyName || "Idempotency-Key");
     setTokenReceiverEnabled(profile.tokenReceiverEnabled);
@@ -74,14 +75,7 @@ export function ProfileSettingsDialog({ visible, profile, onHide, onUpdated }: P
   }, [visible, profile]);
 
   const handleSave = async () => {
-    if (targetAuthConfig.trim()) {
-      try {
-        JSON.parse(targetAuthConfig);
-      } catch {
-        toast.error("Target Auth Config must be valid JSON");
-        return;
-      }
-    }
+
     setSaving(true);
     try {
       const updated = await profileApi.update(profile.id, {
@@ -91,8 +85,8 @@ export function ProfileSettingsDialog({ visible, profile, onHide, onUpdated }: P
         overrideMode: overrideMode === "NONE" ? null : overrideMode,
         targetBaseUrl: targetBaseUrl.trim().replace(/\/+$/, ""),
         targetAuthType,
-        targetAuthConfig: targetAuthConfig.trim() || null,
-        targetSecretId,
+        targetAuthConfig: buildAuthConfigJson(targetAuthType, authConfigValues),
+        targetSecretId: targetAuthType === "NONE" ? null : targetSecretId,
         repeatKeySource: profile.repeatKeySource || "HEADER",
         repeatKeyName: repeatKeyName.trim() || "Idempotency-Key",
         tokenReceiverEnabled,
@@ -228,36 +222,30 @@ export function ProfileSettingsDialog({ visible, profile, onHide, onUpdated }: P
               <InputText value={targetBaseUrl} onChange={(e) => setTargetBaseUrl(e.target.value)} className="w-full mono text-sm" />
             </div>
             <div className="grid">
-              <div className="col-12 md:col-4">
+              <div className="col-12 md:col-6">
                 <label className="block text-xs font-semibold text-700 mb-1">Outbound Auth Type</label>
-                <Dropdown value={targetAuthType} options={AUTH_OPTIONS} onChange={(e) => setTargetAuthType(e.value)} className="w-full" />
-              </div>
-              <div className="col-12 md:col-4">
-                <label className="block text-xs font-semibold text-700 mb-1">Outbound Secret</label>
                 <Dropdown
-                  value={targetSecretId}
-                  options={secretOptions}
-                  onChange={(e) => setTargetSecretId(e.value)}
-                  showClear
-                  placeholder="None"
+                  value={targetAuthType}
+                  options={AUTH_OPTIONS}
+                  onChange={(e) => {
+                    const next = e.value as TargetAuthType;
+                    setTargetAuthType(next);
+                    if (next === "NONE") setTargetSecretId(null);
+                  }}
                   className="w-full"
                 />
               </div>
-              <div className="col-12 md:col-4">
+              <div className="col-12 md:col-6">
                 <label className="block text-xs font-semibold text-700 mb-1">Repeat Key Header</label>
                 <InputText value={repeatKeyName} onChange={(e) => setRepeatKeyName(e.target.value)} className="w-full mono text-sm" />
               </div>
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-700 mb-1">Target Auth Config (JSON)</label>
-              <InputTextarea
-                value={targetAuthConfig}
-                onChange={(e) => setTargetAuthConfig(e.target.value)}
-                rows={3}
-                className="w-full mono text-xs"
-                placeholder='{"tokenUrl":"https://...","clientId":"...","scope":"..."}'
-              />
-            </div>
+            <OutboundAuthFields
+              authType={targetAuthType}
+              configValues={authConfigValues}
+              onConfigChange={setAuthConfigValues}
+              
+            />
             <div className="flex align-items-center justify-content-between pt-2 border-top-1 surface-border">
               <span className="text-sm font-medium text-700">Inbound OAuth2 Token Receiver</span>
               <InputSwitch checked={tokenReceiverEnabled} onChange={(e) => setTokenReceiverEnabled(Boolean(e.value))} />

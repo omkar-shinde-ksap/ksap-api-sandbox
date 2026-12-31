@@ -101,7 +101,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <PrimeReactProvider>
       <ThemeContext.Provider value={themeApi}>
         <ToastContext.Provider value={toastApi}>
-          <Toast ref={toastRef} position="bottom-right" />
+          <Toast ref={toastRef} position="top-right" />
           <ConfirmDialog />
           {children}
         </ToastContext.Provider>
